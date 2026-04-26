@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>For Khushi 💕</title>
+<style>
+  /* ── Google Fonts ── */
+  @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;1,300;1,400&family=DM+Sans:wght@300;400&display=swap');
+
+  /* ── Tokens ── */
+  :root {
+    --blush:    #FFD1DC;
+    --peach:    #FFE5B4;
+    --cream:    #FFF8F0;
+    --rose:     #FF6F91;
+    --rose-dk:  #e8547a;
+    --text:     #5a3642;
+    --muted:    #b07a8e;
+    --shadow:   rgba(255,111,145,0.22);
+  }
+
+  /* ── Reset ── */
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 100%; height: 100%;
+    overflow: hidden;
+    font-family: 'DM Sans', sans-serif;
+    color: var(--text);
+    background: linear-gradient(135deg, var(--blush) 0%, var(--peach) 100%);
+  }
+
+  /* ════════════════════════════════
+     FLOATING BACKGROUND PARTICLES
+  ════════════════════════════════ */
+  #particles {
+    position: fixed; inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    overflow: hidden;
+  }
+  .particle {
+    position: absolute;
+    bottom: -20px;
+    opacity: 0;
+    animation: floatUp linear infinite;
+    user-select: none;
+  }
+  @keyframes floatUp {
+    0%   { transform: translateY(0) rotate(0deg);   opacity: 0; }
+    8%   { opacity: 0.5; }
+    92%  { opacity: 0.3; }
+    100% { transform: translateY(-105vh) rotate(360deg); opacity: 0; }
+  }
+
+  /* ════════════════════════════════
+     PAGES WRAPPER
+  ════════════════════════════════ */
+  #app {
+    position: relative; z-index: 1;
+    width: 100%; height: 100%;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .page {
+    position: absolute; inset: 0;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    padding: 2rem 1.25rem;
+    transition: opacity 0.75s ease, transform 0.75s cubic-bezier(.4,0,.2,1);
+  }
+  .page.hidden {
+    opacity: 0;
+    pointer-events: none;
+    transform: scale(0.96) translateY(10px);
+  }
+
+  /* ════════════════════════════════
+     GLASS CARD
+  ════════════════════════════════ */
+  .card {
+    background: rgba(255,248,240,0.70);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid rgba(255,255,255,0.65);
+    border-radius: 28px;
+    padding: 3rem 2.8rem 2.8rem;
+    max-width: 460px;
+    width: 100%;
+    text-align: center;
+    box-shadow: 0 10px 48px var(--shadow), 0 2px 8px rgba(0,0,0,0.04);
+  }
+
+  /* ════════════════════════════════
+     PAGE 1
+  ════════════════════════════════ */
+  .emoji-top {
+    font-size: 2.6rem;
+    display: block;
+    margin-bottom: 1.1rem;
+    animation: sway 3s ease-in-out infinite;
+  }
+  @keyframes sway {
+    0%,100% { transform: rotate(-7deg); }
+    50%      { transform: rotate(7deg); }
+  }
+
+  .question {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(2rem, 6vw, 2.75rem);
+    font-weight: 300;
+    font-style: italic;
+    line-height: 1.25;
+    color: var(--text);
+    margin-bottom: 0.55rem;
+    letter-spacing: -0.01em;
+  }
+  .subtext {
+    font-size: 0.93rem;
+    color: var(--muted);
+    font-weight: 300;
+    letter-spacing: 0.01em;
+    /* gap before buttons is handled by the btn-area margin-top */
+  }
+
+  /* ── Button area: static row that holds the "No" button + yes placeholder ── */
+  .btn-area {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 1.2rem;
+    margin-top: 2.4rem;
+    /* min-height reserves vertical space so card height doesn't jump */
+    min-height: 56px;
+    position: relative; /* positioning context for the ghost slot */
+  }
+
+  /* Ghost slot — same size as the Yes button, invisible, keeps layout stable */
+  .yes-ghost {
+    width: 126px; /* matches btn-yes rendered width */
+    height: 52px;
+    flex-shrink: 0;
+    visibility: hidden; /* takes space, shows nothing */
+    pointer-events: none;
+  }
+
+  /* ── Shared button base ── */
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center;
+    gap: 6px;
+    padding: 0.85rem 2rem;
+    border-radius: 999px;
+    border: none;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 1rem;
+    font-weight: 400;
+    letter-spacing: 0.02em;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+
+  /* ── YES button — fixed so it can roam freely ── */
+  #yesBtn {
+    position: fixed; /* detached from flow → roams the viewport */
+    z-index: 200;
+    background: rgba(255,255,255,0.72);
+    color: var(--muted);
+    border: 1.5px solid rgba(255,111,145,0.28);
+    box-shadow: 0 2px 14px rgba(255,111,145,0.12);
+    /* smooth repositioning */
+    transition: top  0.22s cubic-bezier(.22,.68,0,.99),
+                left 0.22s cubic-bezier(.22,.68,0,.99),
+                transform 0.2s ease;
+    user-select: none;
+  }
+  #yesBtn:hover { transform: rotate(9deg) scale(1.07); }
+
+  /* ── NO button ── */
+  #noBtn {
+    background: linear-gradient(135deg, var(--rose) 0%, var(--rose-dk) 100%);
+    color: #fff;
+    box-shadow: 0 4px 20px rgba(255,111,145,0.45);
+    animation: pulseGlow 2.3s ease-in-out infinite;
+    transition: transform 0.18s ease, box-shadow 0.18s ease;
+    flex-shrink: 0;
+  }
+  #noBtn:hover  { transform: scale(1.07); box-shadow: 0 6px 30px rgba(255,111,145,0.65); }
+  #noBtn:active { transform: scale(0.97); }
+  @keyframes pulseGlow {
+    0%,100% { box-shadow: 0 4px 20px rgba(255,111,145,0.45); }
+    50%      { box-shadow: 0 4px 38px rgba(255,111,145,0.78); }
+  }
+
+  /* ════════════════════════════════
+     PAGE 2
+  ════════════════════════════════ */
+  .page2-icon {
+    font-size: 2.8rem;
+    display: block;
+    margin-bottom: 1rem;
+    animation: heartbeat 1.5s ease-in-out infinite;
+  }
+  @keyframes heartbeat {
+    0%,100% { transform: scale(1); }
+    14%      { transform: scale(1.2); }
+    28%      { transform: scale(1); }
+    42%      { transform: scale(1.13); }
+    56%      { transform: scale(1); }
+  }
+
+  .headline {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(1.5rem, 5vw, 2.1rem);
+    font-weight: 400;
+    font-style: italic;
+    line-height: 1.35;
+    color: var(--text);
+    margin-bottom: 1.6rem;
+  }
+
+  /* typed message block */
+  .message-block {
+    background: rgba(255,209,220,0.26);
+    border-left: 3px solid var(--rose);
+    border-radius: 0 14px 14px 0;
+    padding: 1.15rem 1.3rem;
+    text-align: left;
+    margin-bottom: 1.6rem;
+    font-size: 0.96rem;
+    line-height: 1.8;
+    color: var(--text);
+    min-height: 6.5em; /* reserve height so card doesn't jump while typing */
+  }
+  #typedText { display: inline; }
+  #cursor {
+    display: inline-block;
+    width: 2px; height: 1em;
+    background: var(--rose);
+    margin-left: 2px;
+    vertical-align: middle;
+    animation: blink 0.75s step-end infinite;
+  }
+  @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0} }
+
+  /* personal line + surprise button reveal */
+  .personal-line {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.12rem;
+    font-style: italic;
+    color: var(--rose-dk);
+    margin-bottom: 1.8rem;
+    opacity: 0; transform: translateY(8px);
+    transition: opacity 0.7s ease, transform 0.7s ease;
+  }
+  .personal-line.show { opacity: 1; transform: none; }
+
+  .btn-surprise {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: linear-gradient(135deg, var(--rose), #ff8fab);
+    color: #fff;
+    padding: 0.95rem 2.2rem;
+    border-radius: 999px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.97rem;
+    text-decoration: none;
+    box-shadow: 0 4px 24px rgba(255,111,145,0.40);
+    opacity: 0; transform: translateY(10px);
+    transition: opacity 0.7s ease 0.3s, transform 0.7s ease 0.3s,
+                box-shadow 0.2s, scale 0.18s;
+  }
+  .btn-surprise.show { opacity: 1; transform: none; }
+  .btn-surprise:hover { scale: 1.05; box-shadow: 0 6px 32px rgba(255,111,145,0.62); }
+  .btn-surprise:active{ scale: 0.97; }
+
+  /* ════════════════════════════════
+     BURST HEARTS (transition effect)
+  ════════════════════════════════ */
+  .burst {
+    position: fixed;
+    pointer-events: none;
+    font-size: 1.4rem;
+    animation: burstAnim 1.1s ease-out forwards;
+    z-index: 999;
+  }
+  @keyframes burstAnim {
+    0%   { opacity: 1; transform: translate(0,0) scale(0.5); }
+    100% { opacity: 0; transform: translate(var(--tx),var(--ty)) scale(1.3); }
+  }
+
+  /* ════════════════════════════════
+     RESPONSIVE
+  ════════════════════════════════ */
+  @media (max-width: 480px) {
+    .card { padding: 2rem 1.4rem 2rem; border-radius: 22px; }
+    .question { font-size: 1.75rem; }
+    .btn-area { gap: 0.9rem; }
+    .yes-ghost { width: 110px; height: 48px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Background floating particles -->
+<div id="particles"></div>
+
+<div id="app">
+
+  <!-- ══════════ PAGE 1 ══════════ -->
+  <section class="page" id="page1">
+    <div class="card">
+      <span class="emoji-top">🥺</span>
+      <h1 class="question">Are you mad at me?</h1>
+      <p class="subtext">Be honest… I can handle it 🥺</p>
+
+      <!--
+        btn-area holds the ghost slot (reserves width for Yes)
+        and the real No button. The Yes button is fixed-position
+        and rendered separately so it roams the viewport freely.
+      -->
+      <div class="btn-area">
+        <div class="yes-ghost" id="yesGhost"></div>
+        <button class="btn" id="noBtn" onclick="handleNo(event)">No ❤️</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════ PAGE 2 ══════════ -->
+  <section class="page hidden" id="page2">
+    <div class="card">
+      <span class="page2-icon">💕</span>
+      <h2 class="headline">I knew it… you love me too much<br>to stay mad at me 💕</h2>
+
+      <div class="message-block">
+        <span id="typedText"></span><span id="cursor"></span>
+      </div>
+
+      <p class="personal-line" id="personalLine">
+        Khushi, you're genuinely special to me ❤️
+      </p>
+
+      <a
+        class="btn-surprise"
+        id="surpriseBtn"
+        href="https://drive.google.com/drive/folders/10RHT5gaKi4cm3o2FSng5mMOtvVSSRdmf?usp=sharing"
+        target="_blank"
+        rel="noopener"
+      >🎁 Click here for a little surprise</a>
+    </div>
+  </section>
+
+</div>
+
+<!-- The Yes button lives outside the card so it can roam the whole viewport -->
+<button class="btn" id="yesBtn">Yes 😤</button>
+
+<script>
+/* ══════════════════════════════════════════════════
+   PARTICLES
+══════════════════════════════════════════════════ */
+(function() {
+  var container = document.getElementById('particles');
+  var symbols   = ['♡','✦','˚','❀','·','✿'];
+  for (var i = 0; i < 26; i++) {
+    var el   = document.createElement('span');
+    el.className   = 'particle';
+    el.textContent = symbols[Math.floor(Math.random() * symbols.length)];
+    var size = 10 + Math.random() * 10;
+    el.style.left     = Math.random() * 100 + '%';
+    el.style.fontSize = size + 'px';
+    el.style.color    = 'rgba(255,111,145,' + (0.18 + Math.random() * 0.22) + ')';
+    el.style.animationDuration = (10 + Math.random() * 14) + 's';
+    el.style.animationDelay   = (-Math.random() * 16) + 's';
+    container.appendChild(el);
+  }
+})();
+
+/* ══════════════════════════════════════════════════
+   YES BUTTON — safe roaming logic
+══════════════════════════════════════════════════ */
+(function() {
+  var btn   = document.getElementById('yesBtn');
+  var ghost = document.getElementById('yesGhost');
+  var placed = false;  // have we snapped it over the ghost yet?
+
+  /* Snap button on top of its ghost slot once on first hover */
+  function snapToGhost() {
+    if (placed) return;
+    var r   = ghost.getBoundingClientRect();
+    var bW  = btn.offsetWidth;
+    var bH  = btn.offsetHeight;
+    /* centre over ghost */
+    btn.style.left = (r.left + r.width  / 2 - bW / 2) + 'px';
+    btn.style.top  = (r.top  + r.height / 2 - bH / 2) + 'px';
+    placed = true;
+  }
+
+  function dodge(cursorX, cursorY) {
+    snapToGhost();
+
+    var bW     = btn.offsetWidth;
+    var bH     = btn.offsetHeight;
+    var margin = 24;                        /* min distance from viewport edge */
+    var maxX   = window.innerWidth  - bW - margin;
+    var maxY   = window.innerHeight - bH - margin;
+    var maxStep = Math.min(window.innerWidth, window.innerHeight) * 0.35; /* max jump */
+
+    var curLeft = parseFloat(btn.style.left) || 0;
+    var curTop  = parseFloat(btn.style.top)  || 0;
+
+    /* Try up to 25 candidate positions; pick first that's far enough from cursor */
+    var bestX = curLeft, bestY = curTop, bestDist = 0;
+    for (var attempt = 0; attempt < 25; attempt++) {
+      /* random offset from current pos, clamped to maxStep */
+      var dx = (Math.random() * 2 - 1) * maxStep;
+      var dy = (Math.random() * 2 - 1) * maxStep;
+      var nx = Math.max(margin, Math.min(maxX, curLeft + dx));
+      var ny = Math.max(margin, Math.min(maxY, curTop  + dy));
+      var dist = Math.hypot(nx + bW/2 - cursorX, ny + bH/2 - cursorY);
+      if (dist > bestDist) {
+        bestDist = dist;
+        bestX = nx;
+        bestY = ny;
+        if (dist > 180) break; /* good enough early-exit */
+      }
+    }
+
+    btn.style.left = bestX + 'px';
+    btn.style.top  = bestY + 'px';
+  }
+
+  btn.addEventListener('mouseover', function(e) { dodge(e.clientX, e.clientY); });
+  btn.addEventListener('touchstart', function(e) {
+    e.preventDefault();
+    dodge(e.touches[0].clientX, e.touches[0].clientY);
+  }, { passive: false });
+
+  /* Make it impossible to actually click */
+  btn.addEventListener('click', function(e) { e.preventDefault(); e.stopPropagation(); });
+
+  /* Also initialise position on page load so it sits over ghost */
+  window.addEventListener('load', function() {
+    /* small delay ensures layout is painted */
+    setTimeout(snapToGhost, 80);
+  });
+})();
+
+/* ══════════════════════════════════════════════════
+   NO BUTTON CLICK → PAGE TRANSITION
+══════════════════════════════════════════════════ */
+function handleNo(e) {
+  burstHearts(e.clientX, e.clientY);
+
+  var p1 = document.getElementById('page1');
+  var p2 = document.getElementById('page2');
+  var yb = document.getElementById('yesBtn');
+
+  p1.classList.add('hidden');
+  yb.style.display = 'none'; /* hide yes btn */
+
+  setTimeout(function() {
+    p2.classList.remove('hidden');
+    startTyping();
+  }, 650);
+}
+
+/* ══════════════════════════════════════════════════
+   BURST HEARTS
+══════════════════════════════════════════════════ */
+function burstHearts(cx, cy) {
+  var glyphs = ['💕','💖','💗','💓','✨','🌸','💞'];
+  for (var i = 0; i < 20; i++) {
+    var el    = document.createElement('span');
+    el.className   = 'burst';
+    el.textContent = glyphs[Math.floor(Math.random() * glyphs.length)];
+    var angle = Math.random() * 2 * Math.PI;
+    var dist  = 60 + Math.random() * 130;
+    el.style.left = cx + 'px';
+    el.style.top  = cy + 'px';
+    el.style.setProperty('--tx', (Math.cos(angle) * dist) + 'px');
+    el.style.setProperty('--ty', (Math.sin(angle) * dist) + 'px');
+    el.style.animationDelay = (Math.random() * 0.22) + 's';
+    document.body.appendChild(el);
+    el.addEventListener('animationend', function() { this.remove(); });
+  }
+}
+
+/* ══════════════════════════════════════════════════
+   TYPING ANIMATION
+══════════════════════════════════════════════════ */
+function startTyping() {
+  var lines = [
+    "But still, I'm really sorry if I hurt you.",
+    "You mean a lot to me, more than I show sometimes.",
+    "I'll do better, I promise. 🌸"
+  ];
+  var full   = lines.join('\n');
+  var target = document.getElementById('typedText');
+  var cursor = document.getElementById('cursor');
+  var i = 0;
+
+  var timer = setInterval(function() {
+    if (i < full.length) {
+      var ch = full[i++];
+      if (ch === '\n') {
+        target.appendChild(document.createElement('br'));
+      } else {
+        target.appendChild(document.createTextNode(ch));
+      }
+    } else {
+      clearInterval(timer);
+      cursor.style.animation = 'none';
+      cursor.style.opacity   = '0';
+
+      /* Reveal personal line then surprise button */
+      setTimeout(function() {
+        document.getElementById('personalLine').classList.add('show');
+      }, 450);
+      setTimeout(function() {
+        document.getElementById('surpriseBtn').classList.add('show');
+      }, 950);
+    }
+  }, 36);
+}
+</script>
+</body>
+</html>
